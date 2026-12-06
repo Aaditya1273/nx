@@ -336,11 +336,6 @@ export declare class NxCache {
    * glob or a negation can leave other matching files in place.
    */
   copyFilesFromCache(cachedResult: CachedResult, outputs: Array<string>): Array<OutputFile> | null
-  /**
-   * `copy_files_from_cache` for many tasks, in parallel unless their
-   * outputs overlap; then in order, so the last one wins as before.
-   */
-  copyFilesFromCacheBatch(entries: Array<CacheRestore>): Array<Array<OutputFile> | undefined | null>
   removeOldCacheRecords(): void
   checkCacheFsInSync(): boolean
 }
@@ -827,11 +822,6 @@ export interface CachedResult {
   terminalOutput?: string
   outputsPath: string
   size?: number
-}
-
-export interface CacheRestore {
-  cachedResult: CachedResult
-  outputs: Array<string>
 }
 
 /**
@@ -1646,7 +1636,10 @@ export interface NativeOrchestratorTaskStatic {
   envOwnerTarget?: Array<string>
   /** Whether its output streams as it comes, for its output style */
   streamOutput: boolean
-  /** What `runCommandsOptionsForTask` merges, as JSON, when JSON carries it exactly */
+  /**
+   * The options `runTask` combines for a run-commands task, as JSON, when
+   * JSON carries them exactly
+   */
   runCommandsOptions?: string
   /** `forkMessage`, for any task that runs something */
   forkMessage?: string
