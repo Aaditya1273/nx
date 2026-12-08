@@ -859,6 +859,11 @@ export interface BatchInfo {
   taskIds: Array<string>
 }
 
+export interface BatchLog {
+  batchId: string
+  path: string
+}
+
 export interface BatchMode {
   option?: boolean
   envEnabled: boolean
@@ -869,6 +874,16 @@ export declare const enum BatchStatus {
   Running = 'Running',
   Success = 'Success',
   Failure = 'Failure',
+}
+
+/** What a batch's worker is forked with */
+export interface BatchWorkerOptions {
+  /** `forkedNodeArgv(workerPath)` */
+  argv: Array<string>
+  /** `getEnvVariablesForBatchProcess` */
+  env: Record<string, string>
+  /** The project graph, as JSON */
+  projectGraph: string
 }
 
 /** What `put` copied into the cache. */
@@ -1800,6 +1815,8 @@ export interface OrchestratorOptions {
   forkArgv: Array<string>
   /** `process.cwd()`, where forked executors run */
   forkCwd: string
+  /** Set where some task may run in a batch */
+  batchWorker?: BatchWorkerOptions
   parallel: number
   bail: boolean
   doNotSkipCache: boolean
@@ -2323,6 +2340,8 @@ export interface RunOutcome {
    * monotonic clock, for JS's `task-execution` measure
    */
   execution?: ExecutionTimes
+  /** The batch logs for the life cycle's `batchOutputAvailable` */
+  batchLogs: Array<BatchLog>
 }
 
 export interface RuntimeInput {
@@ -2692,6 +2711,8 @@ export interface TaskStatic {
   ultracacheOff: boolean
   /** What `getReadyWhenInputs` reads, as JSON, with its schema in `readyWhenSchemas` */
   readyWhenInputs?: string
+  /** The task as `pruneTaskGraph` leaves it, as JSON, where it may batch */
+  batchTaskJson?: string
 }
 
 export declare const enum TaskStatus {
