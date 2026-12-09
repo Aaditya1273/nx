@@ -1761,6 +1761,8 @@ export interface OrchestratorOptions {
   /** The resolved output style */
   outputStyle: string
   workspaceRoot: string
+  /** `workspaceDataDirectory`, the checkout's own */
+  workspaceDataDirectory: string
   /** `sharedWorkspaceDataDirectory(workspaceRoot)`, where task history and the cache index live */
   sharedWorkspaceDataDirectory: string
   /** `cacheDir` */
