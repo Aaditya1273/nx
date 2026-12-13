@@ -108,7 +108,7 @@ import {
 } from './life-cycles/performance-life-cycle';
 import { prefetchRemoteCacheOnboardingUrl } from './life-cycles/performance-report';
 import { TaskResultsLifeCycle } from './life-cycles/task-results-life-cycle';
-import { RustTerminalOutputLifeCycle } from './life-cycles/rust-terminal-output-life-cycle';
+import { createRustTerminalOutputLifeCycle } from './life-cycles/rust-terminal-output-life-cycle';
 import { createRustDynamicOutputRenderer } from './life-cycles/rust-dynamic-output-life-cycle';
 import { getRustTuiTerminalSummaryLifeCycle } from './life-cycles/rust-tui-summary-life-cycle';
 import { createNativeOutput } from './life-cycles/native-output';
@@ -452,10 +452,9 @@ async function getTerminalOutputLifeCycle(
   if (nxArgs.resolvedOutputStyle === 'summary') {
     return {
       lifeCycle: nativeOutput
-        ? new RustTerminalOutputLifeCycle(
+        ? createRustTerminalOutputLifeCycle(
             nativeOutput as TerminalOutput,
-            'summary',
-            tasks
+            'summary'
           )
         : new SummaryTerminalOutputLifeCycle(tasks),
       renderIsDone: Promise.resolve(),
@@ -484,12 +483,9 @@ async function getTerminalOutputLifeCycle(
     }
     return {
       lifeCycle: nativeOutput
-        ? new RustTerminalOutputLifeCycle(
+        ? createRustTerminalOutputLifeCycle(
             nativeOutput as TerminalOutput,
-            'runOne',
-            tasks,
-            projectNames,
-            nxArgs
+            'runOne'
           )
         : new StaticRunOneTerminalOutputLifeCycle(
             initiatingProject,
@@ -515,12 +511,9 @@ async function getTerminalOutputLifeCycle(
     } else {
       return {
         lifeCycle: nativeOutput
-          ? new RustTerminalOutputLifeCycle(
+          ? createRustTerminalOutputLifeCycle(
               nativeOutput as TerminalOutput,
-              'runMany',
-              tasks,
-              projectNames,
-              nxArgs
+              'runMany'
             )
           : new StaticRunManyTerminalOutputLifeCycle(
               projectNames,
