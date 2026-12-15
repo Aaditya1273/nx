@@ -4,6 +4,7 @@ import { getPluginOsSocketPath } from '../../../daemon/socket-utils';
 import {
   NativePluginWorkerHost,
   PluginHostErrorCode,
+  type NativeGraphPlugin,
   type PluginWorkerLoadResult,
 } from '../../../native';
 import { getNxRequirePaths } from '../../../utils/installation-directory';
@@ -125,6 +126,18 @@ export class NativeIsolatedPlugin implements LoadedNxPlugin, IsolatedNxPlugin {
     };
   }
 
+  /** The host and plugin the Rust graph assembler calls hooks through. */
+  graphPlugin(): { host: NativePluginWorkerHost; plugin: NativeGraphPlugin } {
+    return {
+      host: this.host,
+      plugin: {
+        name: this.name,
+        hasCreateDependencies: !!this.createDependencies,
+        hasCreateMetadata: !!this.createMetadata,
+      },
+    };
+  }
+
   private setupHooks(loaded: PluginWorkerLoadResult): void {
     const self = this as {
       -readonly [K in keyof NativeIsolatedPlugin]: NativeIsolatedPlugin[K];
@@ -203,7 +216,7 @@ export class NativeIsolatedPlugin implements LoadedNxPlugin, IsolatedNxPlugin {
  * Rebuilds the error the TS host throws for the same failure. A value the
  * plugin threw passes through as the worker sent it.
  */
-function toPluginError(e: unknown): unknown {
+export function toPluginError(e: unknown): unknown {
   const { code, exitCode } = (e ?? {}) as {
     code?: unknown;
     exitCode?: number | null;
