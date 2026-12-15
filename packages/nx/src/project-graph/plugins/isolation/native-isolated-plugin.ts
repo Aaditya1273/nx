@@ -126,12 +126,16 @@ export class NativeIsolatedPlugin implements LoadedNxPlugin, IsolatedNxPlugin {
     };
   }
 
-  /** The host and plugin the Rust graph assembler calls hooks through. */
-  graphPlugin(): { host: NativePluginWorkerHost; plugin: NativeGraphPlugin } {
+  /** The host and plugin the Rust graph build calls hooks through. */
+  graphPlugin(): {
+    host: NativePluginWorkerHost;
+    plugin: Omit<NativeGraphPlugin, 'isDefault' | 'createNodesFiles'>;
+  } {
     return {
       host: this.host,
       plugin: {
         name: this.name,
+        index: this.index,
         hasCreateDependencies: !!this.createDependencies,
         hasCreateMetadata: !!this.createMetadata,
       },
